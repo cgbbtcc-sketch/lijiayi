@@ -479,9 +479,10 @@
       </div>
     </div>
     <div class="contact-form">
-      <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
-        <input type="hidden" name="_subject" value="李佳怡老师网站预约咨询" />
-        <input type="hidden" name="_next" value="thanks.html" />
+      <form id="booking-form">
+        <input type="hidden" name="access_key" value="250ab06d-b47d-4774-b955-95c1168a47be" />
+        <input type="hidden" name="subject" value="李佳怡老师网站预约咨询" />
+        <input type="hidden" name="redirect" value="thanks.html" />
         <div class="form-group">
           <label>您的姓名</label>
           <input type="text" name="name" placeholder="请输入您的姓名" required />
@@ -506,7 +507,8 @@
           <label>简要描述您的需求（选填）</label>
           <textarea name="message" placeholder="请简单描述您希望获得帮助的方向…"></textarea>
         </div>
-        <button type="submit" class="btn-submit">✦ 提交预约申请</button>
+        <div id="form-result" style="display:none;padding:12px;border-radius:10px;margin-bottom:12px;text-align:center;font-size:0.9rem;"></div>
+        <button type="submit" class="btn-submit" id="submit-btn">✦ 提交预约申请</button>
       </form>
     </div>
   </div>
@@ -530,6 +532,50 @@
       a.style.color = a.getAttribute('href') === '#'+current ? 'var(--deep)' : '';
       a.style.fontWeight = a.getAttribute('href') === '#'+current ? '600' : '';
     });
+  });
+</script>
+
+<script>
+  const form = document.getElementById('booking-form');
+  const resultDiv = document.getElementById('form-result');
+  const submitBtn = document.getElementById('submit-btn');
+
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    submitBtn.disabled = true;
+    submitBtn.textContent = '提交中…';
+
+    const formData = new FormData(form);
+    const object = Object.fromEntries(formData);
+    const json = JSON.stringify(object);
+
+    try {
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: json
+      });
+      const data = await res.json();
+      if (data.success) {
+        resultDiv.style.display = 'block';
+        resultDiv.style.background = '#e8f5e9';
+        resultDiv.style.color = '#2e7d32';
+        resultDiv.style.border = '1px solid #a5d6a7';
+        resultDiv.innerHTML = '✅ 预约申请已提交！李佳怡老师团队将尽快与您联系。';
+        form.reset();
+        submitBtn.textContent = '✦ 已提交';
+      } else {
+        throw new Error(data.message);
+      }
+    } catch(err) {
+      resultDiv.style.display = 'block';
+      resultDiv.style.background = '#fce4ec';
+      resultDiv.style.color = '#c62828';
+      resultDiv.style.border = '1px solid #ef9a9a';
+      resultDiv.innerHTML = '❌ 提交失败，请稍后重试。';
+      submitBtn.disabled = false;
+      submitBtn.textContent = '✦ 提交预约申请';
+    }
   });
 </script>
 </body>
